@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <!--
+      Invitely — in-vitely.com
+      Copyright (c) 2026 Yusuf Bilge Özpolat, Ceren Ünlü. Tüm hakları saklıdır.
+
+      Bu sayfanın kaynağı, derlenmiş JavaScript ve CSS dosyaları, tema
+      görselleri, sayfa metinleri ve hukuki metinleri 5846 sayılı Fikir ve
+      Sanat Eserleri Kanunu kapsamında korunmaktadır. İzinsiz kopyalanması,
+      değiştirilerek veya marka adı değiştirilerek yeniden yayınlanması
+      yasaktır. Dosyaların tarayıcıya sunuluyor olması kullanım izni vermez.
+
+      All content on this page — including compiled JavaScript and CSS, theme
+      images, page copy and legal texts — is copyrighted. Unauthorised
+      copying, modification or redeployment under a different brand is
+      prohibited. Public availability does not grant a licence.
+
+      İzin / permission: destek@in-vitely.com
+
+      🔴 Bu yorumu SİLME. 2026-08-08'de bu sayfa indirilip markası
+      değiştirilerek başka bir alan adında yayınlandı; kaldırma sürecinde
+      "izin verilmediği yazılı mıydı" sorusu soruldu. Artık yazılı.
+    -->
+    <!-- Marka faviconu. Google arama sonucunda alan adının solunda çıkan küçük
+         logo BURADAN okunuyor: gerçek bir /favicon.ico dosyası yokken istek SPA
+         fallback'ine düşüp index.html döndürüyordu (text/html) → Google logo
+         bulamıyor, boş yuvarlak gösteriyordu.
+         16-192px = IV monogramı, krem KARE zeminde: köşeleri tek renk kare ikonu
+         Google yuvarlak çerçevesine kırpıp tamamen dolduruyor; köşeleri şeffaf
+         eski yuvarlak rozet çerçevenin ortasında küçülüp beyaz halkayla kalıyordu.
+         192'lik PNG listenin başında: Google'da yalnızca ico'nun 48'lik kopyası
+         vardı. ?v=N yeni adres gibi görünsün diye; ikon değişince artır.
+         🔴 180px apple-touch-icon da monogram: Google onu da favicon adayı
+         sayıyor ve 2 Kas 2026'da eski "Invitely" rozetini (o zamanki
+         apple-touch-icon) seçmişti. Dört etiket aynı logoyu göstermeli.
+         Dosyalar scripts/gen-favicon.mjs ile üretilir.
+         Google yalnızca ana sayfayı yeniden taradığında faviconu günceller. -->
+    <link rel="icon" type="image/png" href="/favicon-192x192.png?v=2" sizes="192x192" />
+    <link rel="icon" type="image/png" href="/favicon-96x96.png?v=2" sizes="96x96" />
+    <link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light only" />
+    <meta name="theme-color" content="#FAF8F3" />
+    <!-- YAPAY ZEKA KULLANIM BEYANI. "noai" ve "noimageai" fiili bir uzlaşıdır
+         (resmi bir arama motoru direktifi değil); uyan tarayıcı uyar, uymayan
+         uymaz. Buraya yazılmasının asıl değeri kullanımın AÇIKÇA reddedildiğinin
+         yazılı olması — robots.txt'teki Content-Signal satırıyla aynı amaç.
+         🔑 "noindex" YOK ve olmamalı: arama motorları tanımadıkları jetonları
+         yok sayar, dolayısıyla bu satır SEO'yu etkilemez. /admin, /dashboard
+         gibi kapatılması gereken yollar _headers içindeki X-Robots-Tag ile
+         kapatılıyor; buraya noindex eklemek TÜM siteyi dizinden düşürürdü. -->
+    <meta name="robots" content="noai, noimageai" />
+    <!-- ANDROID ZORLANMIŞ KARANLIK MOD SAVUNMASI.
+         Gerçek müşteri şikayeti: davetiye WhatsApp'ın uygulama içi tarayıcısından
+         açılınca yazılar okunmuyor (Instagram'dan açılınca sorun yok). Sebep:
+         WhatsApp WebView'i setForceDark(FORCE_DARK_ON) ile açıyor; force-dark METİN
+         rengini açığa çeviriyor ama arka plan GÖRSELİNİ çevirmiyor → fildişi zeminli
+         temalarda beyaz üstüne beyaz yazı. iOS'ta karşılığı yok.
+         Android 13 emülatöründe, WhatsApp'ın yaptığını taklit eden bir WebView test
+         uygulamasıyla gerçek davetiye üzerinde ölçüldü:
+           gövde metni  force-dark KAPALI 5.73:1  →  AÇIK 2.07:1
+         🔑 KRİTİK: bu opt-out'u ELEMAN BAZINDA değerlendiriyor. `color-scheme` kalıtılan
+         bir özellik olmasına rağmen kalıtımla gelen değeri saymıyor — bildirim elemanın
+         KENDİSİNDE olmalı. Ayıklandı (aynı davetiye, aynı cihaz, tek değişken):
+           :root{color-scheme:only light !important}        → ters çevrildi ✗
+           html,body,#root{color-scheme:only light !imp}    → ters çevrildi ✗
+           *{color-scheme:light only !important}            → DÜZELDİ ✓
+           *{color-scheme:only light}                       → DÜZELDİ ✓
+         Yani işi yapan tek şey EVRENSEL SEÇİCİ. Sıra (light only / only light) ve
+         !important fark etmiyor. Aşağıdaki `*` kuralını silme — `:root` tek başına
+         yıllardır boşa gidiyordu.
+         Chrome'un kendi Auto Dark Theme'i meta'ya zaten uyuyor (emülatörde ölçüldü),
+         sorun yalnız WebView'in eski force-dark yolunda.
+         Davetiye rotalarında bu kural çalışma anında temanın koyu/açık oluşuna göre
+         yeniden yazılır (invitationChrome.ts) — koyu temalarda değer "dark light". -->
+    <style>
+      :root { color-scheme: light only; }
+      * { color-scheme: light only; }
+      @media (prefers-color-scheme: dark) {
+        :root { color-scheme: light only; }
+        * { color-scheme: light only; }
+      }
+    </style>
+    <script>
+      // Theme preview routes already carry the theme id in the URL. Paint the
+      // browser chrome before styles, fonts and the lazy React route load so the
+      // address bar does not flash the default cream during the intro cover.
+      (function () {
+        if (!/^\/preview\/theme\/elysee-sage\/?$/.test(window.location.pathname)) return;
+        var color = '#9ea88f';
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', color);
+        document.documentElement.style.backgroundColor = color;
+        var statusMeta = document.createElement('meta');
+        statusMeta.setAttribute('name', 'apple-mobile-web-app-status-bar-style');
+        statusMeta.setAttribute('content', 'default');
+        document.head.appendChild(statusMeta);
+        var style = document.createElement('style');
+        style.id = 'invite-preview-initial-chrome';
+        style.textContent = 'html,body,#root{min-height:100%;min-height:100dvh;background:' + color + '!important}body{margin:0}';
+        document.head.appendChild(style);
+      })();
+    </script>
+    <title>Dijital Davetiye Oluştur — Online Davetiye | Invitely</title>
+    <!-- Sosyal medya paylaşım kartı (Open Graph + Twitter). Ana sayfa ve tüm
+         pazarlama rotalarının varsayılan önizlemesi; /invite/:slug ve
+         /preview/theme/:themeId gibi rotalar kendi Pages Function'larında
+         botlara özel etiketlerle bunu geçersiz kılar. og:image mutlak URL
+         olmak zorunda (crawler'lar göreli yolu çözemez) → prod alan adı sabit.
+         Google arama sonucundaki küçük görseli de og:image'dan seçiyor ve
+         "logo ya da yazılı görsel kullanmayın" diyor; home-v1 (logo + slogan)
+         bu yüzden genel duruyordu. home-v3 = yazısız, telefonlarda gerçek temaların
+         mühürlü kapakları (canlı önizlemelerden, buton/filigran gizlenerek). -->
+    <meta name="description" content="Dijital davetiye oluşturun: temayı seçin, bilgileri girin, WhatsApp'tan tek bağlantıyla paylaşın. Katılım yanıtları, geri sayım, harita ve anı duvarı dahil." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Invitely" />
+    <meta property="og:locale" content="tr_TR" />
+    <meta property="og:title" content="Dijital Davetiye Oluştur — Online Davetiye | Invitely" />
+    <meta property="og:description" content="Dijital davetiye oluşturun: temayı seçin, bilgileri girin, WhatsApp'tan tek bağlantıyla paylaşın. Katılım yanıtları, geri sayım, harita ve anı duvarı dahil." />
+    <meta property="og:url" content="https://in-vitely.com/" />
+    <meta property="og:image" content="https://in-vitely.com/og/home-v3.jpg" />
+    <meta property="og:image:secure_url" content="https://in-vitely.com/og/home-v3.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="2400" />
+    <meta property="og:image:height" content="1260" />
+    <meta property="og:image:alt" content="Telefon ekranlarında Invitely dijital davetiye temalarının mühürlü kapakları." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Dijital Davetiye Oluştur — Online Davetiye | Invitely" />
+    <meta name="twitter:description" content="Dijital davetiye oluşturun: temayı seçin, bilgileri girin, WhatsApp'tan tek bağlantıyla paylaşın. Katılım yanıtları, geri sayım, harita ve anı duvarı dahil." />
+    <meta name="twitter:image" content="https://in-vitely.com/og/home-v3.jpg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Allura&family=Cinzel:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&family=DM+Sans:ital,wght@0,200;0,300;0,400;0,500;1,300&family=EB+Garamond:ital,wght@0,400;0,700;1,400&family=Ephesis&family=Great+Vibes&family=Italiana&family=Jost:wght@200;300;400;500&family=Montserrat:wght@300;400;500&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <!-- Alex Brush: Lacy'nin isim satırı için ikinci el yazısı yüzü (bkz.
+         L_NAME_SCRIPT_ALEX). Aileye eklemek yalnız bu CSS yanıtını birkaç yüz
+         bayt büyütür — woff2 ancak o yüzle GERÇEKTEN yazı çizilirse indirilir,
+         yani yüzü kullanmayan davetiyelere maliyeti yok. -->
+    <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+SC:wght@300;400;500;600&family=Bodoni+Moda:ital,wght@0,400;0,500;0,800;1,400;1,800&family=Manrope:wght@200;300;400;500&family=Parisienne&display=swap" rel="stylesheet" />
+    <!-- Amiri = Arapça naskh. Yüklü diğer 18 aile yalnız Latin kapsar; besmele gibi
+         Arapça bir satır (kapak `coverEyebrow`) onlarda tofu/kırık ligatür basar.
+         Google Fonts @font-face'i unicode-range ile geldiği için Amiri dosyası
+         SADECE sayfada Arapça glif istenirse indirilir → diğer davetiyelerde
+         fazladan tek bayt yok, yalnız bu CSS yanıtı bir tık uzuyor. -->
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@300;400&family=Amiri:wght@400;700&display=swap" rel="stylesheet" />
+    <!-- Analytics / ads tags (Google tag + Meta Pixel + TikTok Pixel).
+         The lightweight queue stubs run immediately so config/PageView calls aren't lost,
+         but the heavy vendor scripts (gtag.js ~175ms, fbevents.js ~200ms of main-thread
+         work on throttled mobile) are deferred to the first idle period / first user
+         interaction. This keeps them from blocking first paint and the theme intro
+         animations; the queued events fire as soon as the scripts load. -->
+    <script>
+      // Lightweight queue stubs run immediately and ALWAYS exist so app code that calls
+      // gtag()/fbq()/ttq (metaPixel.ts, tiktokPixel.ts, googleAdsConversion.ts) never crashes — even on UAT
+      // where the real tags are suppressed below.
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+
+      // Meta Pixel stub (queues fbq calls; the vendor script processes them once loaded)
+      !function(f,b,e,v,n,t,s)
+      {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+      n.queue=[]}(window, document,'script');
+
+      // TikTok Pixel stub (queues ttq calls; the vendor script processes them once loaded)
+      !function (w, d, t) {
+        w.TiktokAnalyticsObject = t; var ttq = w[t] = w[t] || [];
+        ttq.methods = ["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"];
+        ttq.setAndDefer = function (a, e) { a[e] = function () { a.push([e].concat(Array.prototype.slice.call(arguments, 0))) } };
+        for (var i = 0; i < ttq.methods.length; i++) ttq.setAndDefer(ttq, ttq.methods[i]);
+        ttq.load = function (e, n) {
+          var r = "https://analytics.tiktok.com/i18n/pixel/events.js";
+          ttq._i = ttq._i || {}; ttq._i[e] = []; ttq._i[e]._u = r;
+          ttq._t = ttq._t || {}; ttq._t[e] = +new Date;
+          ttq._o = ttq._o || {}; ttq._o[e] = n || {};
+          var s = d.createElement("script"); s.type = "text/javascript"; s.async = !0; s.src = r + "?sdkid=" + e + "&lib=" + t;
+          var a = d.getElementsByTagName("script")[0]; a.parentNode.insertBefore(s, a);
+        };
+      }(window, document, 'ttq');
+
+      // Fire real analytics/ads ONLY on the live production domain. On UAT, Cloudflare
+      // preview URLs and localhost the stubs stay no-ops (queue never flushes, no vendor
+      // script, no config/init/PageView) so test traffic can't pollute the live
+      // Pixel/Ads accounts.
+      (function () {
+        var PROD_HOSTS = ['in-vitely.com', 'www.in-vitely.com'];
+        if (PROD_HOSTS.indexOf(window.location.hostname) === -1) return;
+
+        // Guest-facing published pages (invite / davet / memories) are viewed by the
+        // customer's guests, not marketing-funnel traffic. Skip the ad/marketing pixels
+        // there — no retargeting or conversion value, and it spares guests' devices the
+        // Google/Meta/TikTok download + parse. Cloudflare Web Analytics still counts
+        // these views separately, so no measurement is lost.
+        var GUEST_PATH_PREFIXES = ['/invite/', '/davet/', '/davetiye/', '/memories/', '/portal/', '/portal-minimal/'];
+        for (var gp = 0; gp < GUEST_PATH_PREFIXES.length; gp++) {
+          if (window.location.pathname.indexOf(GUEST_PATH_PREFIXES[gp]) === 0) return;
+        }
+
+        gtag('js', new Date());
+        gtag('config', 'AW-18254569549');
+        fbq('init', '1025198203415356');
+        var TIKTOK_PIXEL_ID = 'D96UD6JC77U03DOJ9TU0';
+
+        // Skip our own admin/test traffic so live testing doesn't inflate Pixel data.
+        (function () {
+          try {
+            var storedUser = JSON.parse(window.localStorage.getItem('digital_invitation_user') || 'null');
+            if (storedUser && (storedUser.role === 'ADMIN' || String(storedUser.email || '').trim().toLowerCase() === 'yusufozpolat001@gmail.com')) {
+              return;
+            }
+          } catch (e) { /* fall through and track normally */ }
+          fbq('track', 'PageView');
+          ttq.page();
+        })();
+
+        // Defer the actual vendor scripts until the main thread is idle or the user interacts.
+        (function () {
+          var injected = false;
+          var events = ['pointerdown', 'keydown', 'touchstart', 'scroll'];
+          function inject() {
+            if (injected) return;
+            injected = true;
+            events.forEach(function (ev) { window.removeEventListener(ev, onInteract); });
+            [
+              'https://www.googletagmanager.com/gtag/js?id=AW-18254569549',
+              'https://connect.facebook.net/en_US/fbevents.js'
+            ].forEach(function (src) {
+              var s = document.createElement('script');
+              s.async = true;
+              s.src = src;
+              document.head.appendChild(s);
+            });
+            // TikTok SDK injects its own script tag; defer it to the same idle window.
+            ttq.load(TIKTOK_PIXEL_ID);
+          }
+          // Schedule during idle time so the ~375ms of script execution lands when the main
+          // thread is free (after intro animations settle), not mid-frame. Hard 6s timeout
+          // guarantees measurement for sessions that never go idle.
+          function whenIdle() {
+            if ('requestIdleCallback' in window) requestIdleCallback(inject, { timeout: 6000 });
+            else setTimeout(inject, 3000);
+          }
+          function onInteract() { whenIdle(); }
+          events.forEach(function (ev) { window.addEventListener(ev, onInteract, { passive: true }); });
+          whenIdle();
+        })();
+      })();
+    </script>
+    <!-- End analytics / ads tags -->
+    <script type="module" crossorigin src="/assets/index-B4aFWza7.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/vendor-react-DqIFySmy.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-Cu9ZLP3W.css">
+  </head>
+  <body>
+    <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1025198203415356&ev=PageView&noscript=1" /></noscript>
+    <div id="root"></div>
+  <!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "86662ef8e3be4d5b828e1286482027ff"}'></script><!-- Cloudflare Pages Analytics --><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a61c1c51cda21f83',t:'MTc5NTg5NzYxOA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a61c1c51cda21f83',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

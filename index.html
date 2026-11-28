@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en" style="background-color: rgb(240, 228, 214); min-height: 100dvh;"><head>
+    <base href="/">
+    <!--
+      Invitely — in-vitely.com
+      Copyright (c) 2026 Yusuf Bilge Özpolat, Ceren Ünlü. Tüm hakları saklıdır.
+
+      Bu sayfanın kaynağı, derlenmiş JavaScript ve CSS dosyaları, tema
+      görselleri, sayfa metinleri ve hukuki metinleri 5846 sayılı Fikir ve
+      Sanat Eserleri Kanunu kapsamında korunmaktadır. İzinsiz kopyalanması,
+      değiştirilerek veya marka adı değiştirilerek yeniden yayınlanması
+      yasaktır. Dosyaların tarayıcıya sunuluyor olması kullanım izni vermez.
+
+      All content on this page — including compiled JavaScript and CSS, theme
+      images, page copy and legal texts — is copyrighted. Unauthorised
+      copying, modification or redeployment under a different brand is
+      prohibited. Public availability does not grant a licence.
+
+      İzin / permission: destek@in-vitely.com
+
+      🔴 Bu yorumu SİLME. 2026-08-08'de bu sayfa indirilip markası
+      değiştirilerek başka bir alan adında yayınlandı; kaldırma sürecinde
+      "izin verilmediği yazılı mıydı" sorusu soruldu. Artık yazılı.
+    -->
+    <!-- Marka faviconu. Google arama sonucunda alan adının solunda çıkan küçük
+         logo BURADAN okunuyor: gerçek bir /favicon.ico dosyası yokken istek SPA
+         fallback'ine düşüp index.html döndürüyordu (text/html) → Google logo
+         bulamıyor, boş yuvarlak gösteriyordu.
+         16-192px = IV monogramı, krem KARE zeminde: köşeleri tek renk kare ikonu
+         Google yuvarlak çerçevesine kırpıp tamamen dolduruyor; köşeleri şeffaf
+         eski yuvarlak rozet çerçevenin ortasında küçülüp beyaz halkayla kalıyordu.
+         192'lik PNG listenin başında: Google'da yalnızca ico'nun 48'lik kopyası
+         vardı. ?v=N yeni adres gibi görünsün diye; ikon değişince artır.
+         🔴 180px apple-touch-icon da monogram: Google onu da favicon adayı
+         sayıyor ve 2 Kas 2026'da eski "Invitely" rozetini (o zamanki
+         apple-touch-icon) seçmişti. Dört etiket aynı logoyu göstermeli.
+         Dosyalar scripts/gen-favicon.mjs ile üretilir.
+         Google yalnızca ana sayfayı yeniden taradığında faviconu günceller. -->
+    <link rel="icon" type="image/png" href="in-vitely-com/favicon-192x192.png" sizes="192x192">
+    <link rel="icon" type="image/png" href="in-vitely-com/favicon-96x96.png" sizes="96x96">
+    <link rel="icon" href="in-vitely-com/favicon.ico" sizes="16x16 32x32 48x48">
+    <link rel="apple-touch-icon" href="in-vitely-com/apple-touch-icon.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="light only">
+    
+    <!-- YAPAY ZEKA KULLANIM BEYANI. "noai" ve "noimageai" fiili bir uzlaşıdır
+         (resmi bir arama motoru direktifi değil); uyan tarayıcı uyar, uymayan
+         uymaz. Buraya yazılmasının asıl değeri kullanımın AÇIKÇA reddedildiğinin
+         yazılı olması — robots.txt'teki Content-Signal satırıyla aynı amaç.
+         🔑 "noindex" YOK ve olmamalı: arama motorları tanımadıkları jetonları
+         yok sayar, dolayısıyla bu satır SEO'yu etkilemez. /admin, /dashboard
+         gibi kapatılması gereken yollar _headers içindeki X-Robots-Tag ile
+         kapatılıyor; buraya noindex eklemek TÜM siteyi dizinden düşürürdü. -->
+    <meta name="robots" content="index,follow">
+    <!-- ANDROID ZORLANMIŞ KARANLIK MOD SAVUNMASI.
+         Gerçek müşteri şikayeti: davetiye WhatsApp'ın uygulama içi tarayıcısından
+         açılınca yazılar okunmuyor (Instagram'dan açılınca sorun yok). Sebep:
+         WhatsApp WebView'i setForceDark(FORCE_DARK_ON) ile açıyor; force-dark METİN
+         rengini açığa çeviriyor ama arka plan GÖRSELİNİ çevirmiyor → fildişi zeminli
+         temalarda beyaz üstüne beyaz yazı. iOS'ta karşılığı yok.
+         Android 13 emülatöründe, WhatsApp'ın yaptığını taklit eden bir WebView test
+         uygulamasıyla gerçek davetiye üzerinde ölçüldü:
+           gövde metni  force-dark KAPALI 5.73:1  →  AÇIK 2.07:1
+         🔑 KRİTİK: bu opt-out'u ELEMAN BAZINDA değerlendiriyor. `color-scheme` kalıtılan
+         bir özellik olmasına rağmen kalıtımla gelen değeri saymıyor — bildirim elemanın
+         KENDİSİNDE olmalı. Ayıklandı (aynı davetiye, aynı cihaz, tek değişken):
+           :root{color-scheme:only light !important}        → ters çevrildi ✗
+           html,body,#root{color-scheme:only light !imp}    → ters çevrildi ✗
+           *{color-scheme:light only !important}            → DÜZELDİ ✓
+           *{color-scheme:only light}                       → DÜZELDİ ✓
+         Yani işi yapan tek şey EVRENSEL SEÇİCİ. Sıra (light only / only light) ve
+         !important fark etmiyor. Aşağıdaki `*` kuralını silme — `:root` tek başına
+         yıllardır boşa gidiyordu.
+         Chrome'un kendi Auto Dark Theme'i meta'ya zaten uyuyor (emülatörde ölçüldü),
+         sorun yalnız WebView'in eski force-dark yolunda.
+         Davetiye rotalarında bu kural çalışma anında temanın koyu/açık oluşuna göre
+         yeniden yazılır (invitationChrome.ts) — koyu temalarda değer "dark light". -->
+    <style>
+      :root { color-scheme: light only; }
+      * { color-scheme: light only; }
+      @media (prefers-color-scheme: dark) {
+        :root { color-scheme: light only; }
+        * { color-scheme: light only; }
+      }
+    </style>
+    <script type="text/javascript" async="" src="analytics-tiktok-com/i18n/pixel/events.js"></script><script>
+      // Theme preview routes already carry the theme id in the URL. Paint the
+      // browser chrome before styles, fonts and the lazy React route load so the
+      // address bar does not flash the default cream during the intro cover.
+      (function () {
+        if (!/^\/preview\/theme\/elysee-sage\/?$/.test(window.location.pathname)) return;
+        var color = '#9ea88f';
+        var themeColorMeta = document.querySelector('meta[name="theme-color"]');
+        if (!themeColorMeta) {
+          themeColorMeta = document.createElement('meta');
+          themeColorMeta.setAttribute('name', 'theme-color');
+          document.head.appendChild(themeColorMeta);
+        }
+        themeColorMeta.setAttribute('content', color);
+        document.addEventListener('DOMContentLoaded', function () {
+          document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) {
+            meta.setAttribute('content', color);
+          });
+        }, { once: true });
+        document.documentElement.style.backgroundColor = color;
+        var statusMeta = document.createElement('meta');
+        statusMeta.setAttribute('name', 'apple-mobile-web-app-status-bar-style');
+        statusMeta.setAttribute('content', 'default');
+        document.head.appendChild(statusMeta);
+        var style = document.createElement('style');
+        style.id = 'invite-preview-initial-chrome';
+        style.textContent = 'html,body,#root{min-height:100%;min-height:100dvh;background:' + color + '!important}body{margin:0}';
+        document.head.appendChild(style);
+      })();
+    </script>
+    <title>Dijital Davetiye Oluştur — Online Davetiye | Invitely</title>
+    <!-- Sosyal medya paylaşım kartı (Open Graph + Twitter). Ana sayfa ve tüm
+         pazarlama rotalarının varsayılan önizlemesi; /invite/:slug ve
+         /preview/theme/:themeId gibi rotalar kendi Pages Function'larında
+         botlara özel etiketlerle bunu geçersiz kılar. og:image mutlak URL
+         olmak zorunda (crawler'lar göreli yolu çözemez) → prod alan adı sabit.
+         Google arama sonucundaki küçük görseli de og:image'dan seçiyor ve
+         "logo ya da yazılı görsel kullanmayın" diyor; home-v1 (logo + slogan)
+         bu yüzden genel duruyordu. home-v3 = yazısız, telefonlarda gerçek temaların
+         mühürlü kapakları (canlı önizlemelerden, buton/filigran gizlenerek). -->
+    <meta name="description" content="A calm, complete invitation behind lace doors. The satin-ribboned seal comes undone and the embossed lace doors part; every section — names, date, venue…">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Invitely">
+    <meta property="og:locale" content="tr_TR">
+    <meta property="og:title" content="Dijital Davetiye Oluştur — Online Davetiye | Invitely">
+    <meta property="og:description" content="Dijital davetiye oluşturun: temayı seçin, bilgileri girin, WhatsApp'tan tek bağlantıyla paylaşın. Katılım yanıtları, geri sayım, harita ve anı duvarı dahil.">
+    <meta property="og:url" content="https://in-vitely.com/">
+    <meta property="og:image" content="https://in-vitely.com/og/home-v3.jpg">
+    <meta property="og:image:secure_url" content="https://in-vitely.com/og/home-v3.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="2400">
+    <meta property="og:image:height" content="1260">
+    <meta property="og:image:alt" content="Telefon ekranlarında Invitely dijital davetiye temalarının mühürlü kapakları.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Dijital Davetiye Oluştur — Online Davetiye | Invitely">
+    <meta name="twitter:description" content="Dijital davetiye oluşturun: temayı seçin, bilgileri girin, WhatsApp'tan tek bağlantıyla paylaşın. Katılım yanıtları, geri sayım, harita ve anı duvarı dahil.">
+    <meta name="twitter:image" content="https://in-vitely.com/og/home-v3.jpg">
+    <link rel="preconnect" href="fonts-googleapis-com/">
+    <link rel="preconnect" href="fonts-gstatic-com/" crossorigin="">
+    <link href="fonts-googleapis-com/css2" rel="stylesheet">
+    <!-- Alex Brush: Lacy'nin isim satırı için ikinci el yazısı yüzü (bkz.
+         L_NAME_SCRIPT_ALEX). Aileye eklemek yalnız bu CSS yanıtını birkaç yüz
+         bayt büyütür — woff2 ancak o yüzle GERÇEKTEN yazı çizilirse indirilir,
+         yani yüzü kullanmayan davetiyelere maliyeti yok. -->
+    <link href="fonts-googleapis-com/css2" rel="stylesheet">
+    <!-- Amiri = Arapça naskh. Yüklü diğer 18 aile yalnız Latin kapsar; besmele gibi
+         Arapça bir satır (kapak `coverEyebrow`) onlarda tofu/kırık ligatür basar.
+         Google Fonts @font-face'i unicode-range ile geldiği için Amiri dosyası
+         SADECE sayfada Arapça glif istenirse indirilir → diğer davetiyelerde
+         fazladan tek bayt yok, yalnız bu CSS yanıtı bir tık uzuyor. -->
+    <link href="fonts-googleapis-com/css2" rel="stylesheet">
+    <!-- Analytics / ads tags (Google tag + Meta Pixel + TikTok Pixel).
+         The lightweight queue stubs run immediately so config/PageView calls aren't lost,
+         but the heavy vendor scripts (gtag.js ~175ms, fbevents.js ~200ms of main-thread
+         work on throttled mobile) are deferred to the first idle period / first user
+         interaction. This keeps them from blocking first paint and the theme intro
+         animations; the queued events fire as soon as the scripts load. -->
+    <script>
+      // Lightweight queue stubs run immediately and ALWAYS exist so app code that calls
+      // gtag()/fbq()/ttq (metaPixel.ts, tiktokPixel.ts, googleAdsConversion.ts) never crashes — even on UAT
+      // where the real tags are suppressed below.
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+
+      // Meta Pixel stub (queues fbq calls; the vendor script processes them once loaded)
+      !function(f,b,e,v,n,t,s)
+      {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+      n.queue=[]}(window, document,'script');
+
+      // TikTok Pixel stub (queues ttq calls; the vendor script processes them once loaded)
+      !function (w, d, t) {
+        w.TiktokAnalyticsObject = t; var ttq = w[t] = w[t] || [];
+        ttq.methods = ["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"];
+        ttq.setAndDefer = function (a, e) { a[e] = function () { a.push([e].concat(Array.prototype.slice.call(arguments, 0))) } };
+        for (var i = 0; i < ttq.methods.length; i++) ttq.setAndDefer(ttq, ttq.methods[i]);
+        ttq.load = function (e, n) {
+          var r = "https://analytics.tiktok.com/i18n/pixel/events.js";
+          ttq._i = ttq._i || {}; ttq._i[e] = []; ttq._i[e]._u = r;
+          ttq._t = ttq._t || {}; ttq._t[e] = +new Date;
+          ttq._o = ttq._o || {}; ttq._o[e] = n || {};
+          var s = d.createElement("script"); s.type = "text/javascript"; s.async = !0; s.src = r + "?sdkid=" + e + "&lib=" + t;
+          var a = d.getElementsByTagName("script")[0]; a.parentNode.insertBefore(s, a);
+        };
+      }(window, document, 'ttq');
+
+      // Fire real analytics/ads ONLY on the live production domain. On UAT, Cloudflare
+      // preview URLs and localhost the stubs stay no-ops (queue never flushes, no vendor
+      // script, no config/init/PageView) so test traffic can't pollute the live
+      // Pixel/Ads accounts.
+      (function () {
+        var PROD_HOSTS = ['in-vitely.com', 'www.in-vitely.com'];
+        if (PROD_HOSTS.indexOf(window.location.hostname) === -1) return;
+
+        // Guest-facing published pages (invite / davet / memories) are viewed by the
+        // customer's guests, not marketing-funnel traffic. Skip the ad/marketing pixels
+        // there — no retargeting or conversion value, and it spares guests' devices the
+        // Google/Meta/TikTok download + parse. Cloudflare Web Analytics still counts
+        // these views separately, so no measurement is lost.
+        var GUEST_PATH_PREFIXES = ['/invite/', '/davet/', '/davetiye/', '/memories/', '/portal/', '/portal-minimal/'];
+        for (var gp = 0; gp < GUEST_PATH_PREFIXES.length; gp++) {
+          if (window.location.pathname.indexOf(GUEST_PATH_PREFIXES[gp]) === 0) return;
+        }
+
+        gtag('js', new Date());
+        gtag('config', 'AW-18254569549');
+        fbq('init', '1025198203415356');
+        var TIKTOK_PIXEL_ID = 'D96UD6JC77U03DOJ9TU0';
+
+        // Skip our own admin/test traffic so live testing doesn't inflate Pixel data.
+        (function () {
+          try {
+            var storedUser = JSON.parse(window.localStorage.getItem('digital_invitation_user') || 'null');
+            if (storedUser && (storedUser.role === 'ADMIN' || String(storedUser.email || '').trim().toLowerCase() === 'yusufozpolat001@gmail.com')) {
+              return;
+            }
+          } catch (e) { /* fall through and track normally */ }
+          fbq('track', 'PageView');
+          ttq.page();
+        })();
+
+        // Defer the actual vendor scripts until the main thread is idle or the user interacts.
+        (function () {
+          var injected = false;
+          var events = ['pointerdown', 'keydown', 'touchstart', 'scroll'];
+          function inject() {
+            if (injected) return;
+            injected = true;
+            events.forEach(function (ev) { window.removeEventListener(ev, onInteract); });
+            [
+              'https://www.googletagmanager.com/gtag/js?id=AW-18254569549',
+              'https://connect.facebook.net/en_US/fbevents.js'
+            ].forEach(function (src) {
+              var s = document.createElement('script');
+              s.async = true;
+              s.src = src;
+              document.head.appendChild(s);
+            });
+            // TikTok SDK injects its own script tag; defer it to the same idle window.
+            ttq.load(TIKTOK_PIXEL_ID);
+          }
+          // Schedule during idle time so the ~375ms of script execution lands when the main
+          // thread is free (after intro animations settle), not mid-frame. Hard 6s timeout
+          // guarantees measurement for sessions that never go idle.
+          function whenIdle() {
+            if ('requestIdleCallback' in window) requestIdleCallback(inject, { timeout: 6000 });
+            else setTimeout(inject, 3000);
+          }
+          function onInteract() { whenIdle(); }
+          events.forEach(function (ev) { window.addEventListener(ev, onInteract, { passive: true }); });
+          whenIdle();
+        })();
+      })();
+    </script>
+    <!-- End analytics / ads tags -->
+    <script type="module" crossorigin="" src="in-vitely-com/assets/index-CB9hh0-0.js"></script>
+    <link rel="modulepreload" crossorigin="" href="in-vitely-com/assets/vendor-react-DqIFySmy.js">
+    <link rel="stylesheet" crossorigin="" href="in-vitely-com/assets/index-Cu9ZLP3W.css">
+  <link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/ThemeLivePreviewPage-Dg0_D5rm.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/InvitationFlowRenderer-Dj7v7zla.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/vendor-motion-Ba6B3qqp.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/rsvpAlreadyResponded-BdtHhRWd.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/eventTime-C8pg_ebY.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/miniGameResultService-x4HCHBoF.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/BabyShowerLittleCaptainFlow-CpteUWDa.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/captain-invite-DIh-7kRh.js"><link rel="stylesheet" crossorigin="" href="in-vitely-com/assets/captain-invite-mISdO1A0.css"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/PrincessInvite-u2XHMHky.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/RsvpSection-k2NrVJpB.js"><link rel="stylesheet" crossorigin="" href="in-vitely-com/assets/RsvpSection-D-msk92A.css"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/ClosingSection-R8gydtvy.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/babyShowerLittleCaptainPreview-BknNDqZS.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/normalizeSelectedMiniGame-rIAU-oHm.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/themes-D6CFxGut.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/themeBehaviorRegistry-Cpxna2jh.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/themeManifest-CvVbbt6q.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/singlePageThemes-plxtv8cO.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/mapsUrl-CZrws6RL.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/eventPlaceholders-_AnTuyIL.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/GenderRevealInvitationData-DjqscDPt.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/ZoomSafeIframe-P3n_pEaQ.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/DiabyKit-CV0H6RpH.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/paymentRedirect-C-C2PhPc.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/rsvp-DWodehoJ.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/useBuilderStore-DqeTWbmV.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/musicLibrary-BxvZkHG9.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/FamilyNotedNames-M67k6Jg1.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/invitationTextSkins-BmtiFRya.js"><link rel="stylesheet" crossorigin="" href="in-vitely-com/assets/GenderRevealInvitationData-CLgCuN9A.css"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/builderPreviewData-DR-hlxyI.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/GenderRevealInvitationFlow-DT2X01UN.js"><link rel="stylesheet" crossorigin="" href="in-vitely-com/assets/GenderRevealInvitationFlow-BPNOSDbr.css"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/BohemInvitationFlow-Xzk-VgyY.js"><link rel="stylesheet" crossorigin="" href="in-vitely-com/assets/bohem-invite-AR05aoC9.css"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/MeridianInvitationFlow-BQs4HUKG.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/PrensSoloInvitationData-DbFmv5sc.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/OneBirthdayFlow-BV95rvKL.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/OnePageFlow-CUwSLWYd.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/AlbaInvitationFlow-CjUO3BHv.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/ElyseeSoloInvitationFlow-CyiOynrp.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/PosterImageInvitationFlow-CNGixrWE.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/PayitahtSoloInvitationFlow-CHH_GeUp.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/PrensSoloInvitationFlow-Djr8L1JK.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/LastDanceFlow-5aElxRSH.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/partyMode-D1tUCyc2.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/MemoryUploadCard-6-Fkr6Yy.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/memoryWall-DpTGDRDj.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/memoryService-EXzCUXH9.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/invitationService-uy2l5OLI.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/imageUpload-BD9bYf72.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/memoryUploadStatus-CJIX7ynr.js"><link rel="stylesheet" crossorigin="" href="in-vitely-com/assets/LastDanceFlow-DMvG6hTd.css"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/LalKinaFlow-lyFtX2Tk.js"><link rel="stylesheet" crossorigin="" href="in-vitely-com/assets/LalKinaFlow-DzGGlFj5.css"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/KinaInvitationFlow-BD4vSO7t.js"><link rel="stylesheet" crossorigin="" href="in-vitely-com/assets/KinaInvitationFlow-B9hF5oGf.css"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/InvitationFrame-DUEL2dcN.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/SeyahatPreviewPage-CBCrDZDP.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/ThemePreviewIntroShell-DW-xShQd.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/usePageMeta-CbushA_2.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/introSealMonogram-BIkrobG7.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/InvitationMusicPlayer-QVvBqQ9b.js"><link rel="modulepreload" as="script" crossorigin="" href="in-vitely-com/assets/PreviewWatermarkOverlay-IqE1u-ze.js"><meta name="apple-mobile-web-app-status-bar-style" content="default"><style id="public-invitation-chrome-style">
+    :root, * {
+      color-scheme: light only;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root, * {
+        color-scheme: light only;
+      }
+    }
+    html, body, #root {
+      min-height: 100%;
+      min-height: 100dvh;
+      background: #f0e4d6 !important;
+    }
+    
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      left: 0;
+      right: 0;
+      z-index: 2147483647;
+      pointer-events: none;
+    }
+    body::before {
+      top: 0;
+      height: env(safe-area-inset-top, 0px);
+      background: #f0e4d6;
+    }
+    body::after {
+      bottom: 0;
+      height: env(safe-area-inset-bottom, 0px);
+      background: #f0e4d6;
+    }
+  
+  </style><meta name="theme-color" content="#f0e4d6"><script async="" src="www-googletagmanager-com/gtag/js"></script><script async="" src="connect-facebook-net/en_US/fbevents.js"></script></head>
+  <body style="background-color: rgb(240, 228, 214); min-height: 100dvh;" data-new-gr-c-s-check-loaded="14.1351.0" data-gr-ext-installed="">
+    <noscript><img height="1" width="1" style="display:none" src="www-facebook-com/tr"></noscript>
+    <div id="root" style="background-color: rgb(240, 228, 214); min-height: 100dvh;"><div class="invite-phone-column" style="min-height: 100dvh; width: 100%; overflow-x: clip; background-color: rgb(240, 228, 214); background-position: center top; background-size: cover; background-repeat: no-repeat; background-attachment: fixed; color-scheme: light;"><div class="invite-scroll"><div class="relative isolate w-full overflow-hidden" style="background: rgb(240, 228, 214); height: 100dvh;"><div class="absolute inset-0 z-10" style="pointer-events: auto; will-change: auto; opacity: 1;"><img src="in-vitely-com/themes/serene/intro-poster.jpg" alt="" aria-hidden="true" fetchpriority="high" class="absolute inset-0 h-full w-full object-cover" draggable="false" style="transform: translateY(0px) scale(1);"><video class="absolute inset-0 h-full w-full object-cover" src="/themes/serene/intro-v2.mp4" poster="/themes/serene/intro-poster.jpg" playsinline="" preload="auto" muted="" style="transform: translateY(0px) scale(1); opacity: 1; transition: opacity 650ms;"></video><button type="button" aria-label="Tap to open the invitation" class="absolute inset-0 z-20 h-full w-full cursor-pointer bg-transparent"><div class="absolute bottom-0 left-0 right-0 h-52 " style="height: 268px; background: linear-gradient(to top, rgba(88, 64, 40, 0.26) 0%, rgba(120, 92, 64, 0.11) 46%, transparent 100%);"></div><div class="absolute bottom-[5.25rem] left-1/2 -translate-x-1/2 flex flex-col items-center gap-3" style="animation: 3.4s ease-in-out 0s infinite normal none running lacyTapFloat;"><div style="display: flex; align-items: center; gap: 10px;"><span style="width: 34px; height: 1px; background: linear-gradient(90deg, transparent, rgb(160, 124, 70));"></span><span style="width: 7px; height: 7px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, rgb(255, 253, 248), rgb(240, 227, 208) 56%, rgb(192, 166, 124)); box-shadow: rgba(88, 62, 32, 0.34) 0px 1px 2px;"></span><span style="width: 34px; height: 1px; background: linear-gradient(90deg, rgb(160, 124, 70), transparent);"></span></div><div style="position: relative; display: flex; justify-content: center;"><span aria-hidden="true" style="position: absolute; inset: -7px; border-radius: 999px; border: 1px solid rgb(160, 124, 70); animation: 2.9s ease-out 0s infinite normal none running lacyTapRing; pointer-events: none;"></span><div style="position: relative; min-width: 218px; overflow: hidden; padding: 14px 27px 13px; border-radius: 999px; border: 1px solid rgba(150, 113, 54, 0.62); background: linear-gradient(118deg, rgb(253, 247, 236) 0%, rgb(248, 239, 221) 46%, rgb(253, 248, 238) 100%); box-shadow: rgba(255, 255, 255, 0.92) 0px 1px 0px inset, rgba(74, 50, 26, 0.24) 0px 10px 24px, rgba(74, 50, 26, 0.14) 0px 2px 6px;"><span aria-hidden="true" style="position: absolute; inset: -2px auto -2px -45%; width: 34%; transform: skewX(-22deg); background: linear-gradient(90deg, transparent, rgba(206, 168, 106, 0.26), rgba(255, 247, 228, 0.52), transparent); animation: 4.6s ease-in-out 0s infinite normal none running pearlGoldSheen;"></span><span style="position: relative; z-index: 1; display: block; white-space: nowrap; font-family: &quot;Cormorant Garamond&quot;, Georgia, serif; font-size: 14px; font-weight: 600; line-height: 1; letter-spacing: 0.2em; padding-left: 0.2em; text-transform: uppercase; color: rgb(78, 58, 37); text-shadow: rgba(255, 255, 255, 0.75) 0px 1px 0px;">Tap to Open</span></div></div></div></button></div><style>
+        @keyframes luxuryTapPulse {
+          0%, 100% { opacity: 0.8; transform: translateX(-50%) translateY(0px); }
+          50%       { opacity: 1;  transform: translateX(-50%) translateY(-6px); }
+        }
+        @keyframes minimalTapPulse {
+          0%, 100% { opacity: 0.65; transform: translateX(-50%) translateY(0px); }
+          50%       { opacity: 1;   transform: translateX(-50%) translateY(-7px); }
+        }
+        @keyframes minimalTapPulseBold {
+          0%, 100% { opacity: 0.88; transform: translateX(-50%) translateY(0px); }
+          50%       { opacity: 1;   transform: translateX(-50%) translateY(-7px); }
+        }
+        @keyframes pearlTapFloat {
+          0%, 100% { opacity: 0.88; transform: translateX(-50%) translateY(0px); }
+          50%       { opacity: 1; transform: translateX(-50%) translateY(-2px); }
+        }
+        @keyframes pearlBoldFloat {
+          0%, 100% { opacity: 0.94; transform: translateX(-50%) translateY(0px); }
+          50%       { opacity: 1;    transform: translateX(-50%) translateY(-5px); }
+        }
+        @keyframes pearlGoldSheen {
+          0%, 32% { left: -45%; opacity: 0; }
+          42% { opacity: .72; }
+          64% { left: 118%; opacity: 0; }
+          100% { left: 118%; opacity: 0; }
+        }
+        @keyframes lacyTapFloat {
+          0%, 100% { opacity: 0.96; transform: translateX(-50%) translateY(0px); }
+          50%       { opacity: 1;    transform: translateX(-50%) translateY(-5px); }
+        }
+        @keyframes lacyTapRing {
+          0%   { opacity: 0;    transform: scale(0.97); }
+          24%  { opacity: 0.7;  }
+          100% { opacity: 0;    transform: scale(1.10); }
+        }
+        @keyframes blushTapFloat {
+          0%, 100% { opacity: 0.9; transform: translateX(-50%) translateY(0px); }
+          50%       { opacity: 1; transform: translateX(-50%) translateY(-4px); }
+        }
+        @keyframes blushTapSheen {
+          0%, 18%   { background-position: 145% 0; opacity: 0; }
+          38%       { opacity: 0.7; }
+          58%, 100% { background-position: -45% 0; opacity: 0; }
+        }
+        @keyframes warmBloomPeak {
+          0%   { opacity: 0; }
+          38%  { opacity: 1; }
+          100% { opacity: 0; }
+        }
+        @keyframes videoSlowZoom {
+          0%   { transform: var(--video-transform-from, scale(1)); }
+          100% { transform: var(--video-transform-to, scale(1.09)); }
+        }
+        @keyframes videoLateZoom {
+          0%   { transform: var(--vlz-from, scale(1)); }
+          42%  { transform: var(--vlz-from, scale(1)); }
+          100% { transform: var(--vlz-to,   scale(1.13)); }
+        }
+        @keyframes videoFadeZoomOut {
+          from { transform: var(--vzoom-from, scale(1.05)); }
+          to   { transform: var(--vzoom-to,   scale(0.91)); }
+        }
+        @keyframes warmBloomReveal {
+          0%   { opacity: 0; transform: translateY(18px) scale(1.03); }
+          70%  { opacity: 0; transform: translateY(6px)  scale(1.01); }
+          100% { opacity: 1; transform: translateY(0)    scale(1);    }
+        }
+        @keyframes dissolveReveal {
+          from { opacity: 0; }
+          to   { opacity: 1; }
+        }
+        @keyframes focusPullReveal {
+          from { opacity: 0; filter: blur(10px); }
+          to   { opacity: 1; filter: blur(0);    }
+        }
+      </style></div><button type="button" data-invitation-control="" class="fixed bottom-5 right-5 z-[10000] grid h-11 w-11 place-items-center rounded-full transition hover:brightness-95" aria-pressed="false" aria-label="Müziği sessize al" style="background: rgba(250, 245, 238, 0.82); border: 1px solid rgba(120, 98, 72, 0.34); color: rgb(75, 58, 39); box-shadow: rgba(255, 255, 255, 0.92) 0px 1px 0px inset, rgba(92, 72, 48, 0.16) 0px 12px 28px; backdrop-filter: blur(12px);"><svg aria-hidden="true" viewBox="0 0 24 24" class="h-5 w-5 transition-opacity opacity-100" fill="none"><path d="M4.75 13.25v-1.5a7.25 7.25 0 0 1 14.5 0v1.5" stroke="currentColor" stroke-linecap="round" stroke-width="1.6"></path><path d="M7.25 12.75h-.7A1.8 1.8 0 0 0 4.75 14.55v2.2a1.8 1.8 0 0 0 1.8 1.8h.7a1 1 0 0 0 1-1v-3.8a1 1 0 0 0-1-1Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6"></path><path d="M16.75 12.75h.7a1.8 1.8 0 0 1 1.8 1.8v2.2a1.8 1.8 0 0 1-1.8 1.8h-.7a1 1 0 0 1-1-1v-3.8a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6"></path></svg></button><div aria-hidden="true" data-preview-watermark="true" class="" style="position: fixed; inset: 0px; z-index: 9998; overflow: hidden; pointer-events: none; user-select: none; touch-action: pan-y;"><div style="position: absolute; inset: -28%; display: grid; grid-template-columns: repeat(6, max-content); gap: 78px 58px; place-content: center; transform: rotate(-24deg); opacity: 0.56; mix-blend-mode: normal;"><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span><span style="color: rgba(186, 139, 65, 0.18); font-family: Cinzel, &quot;Times New Roman&quot;, serif; font-size: 18px; font-weight: 700; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: rgba(255, 255, 255, 0.16) 0px 1px 1px, rgba(0, 0, 0, 0.16) 0px -1px 1px, rgba(201, 169, 110, 0.12) 0px 0px 18px;">© INVITELY · PREVIEW</span></div></div></div></div></div>
+  <!-- Cloudflare Pages Analytics --><script defer="" src="static-cloudflareinsights-com/beacon.min.js" data-cf-beacon="{&quot;token&quot;: &quot;86662ef8e3be4d5b828e1286482027ff&quot;}"></script><!-- Cloudflare Pages Analytics --><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a61927067f70b776',t:'MTc5NTg2NjU5OQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a61927067f70b776',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><iframe height="1" width="1" style="position: absolute; top: 0px; left: 0px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; visibility: hidden;"></iframe>
+
+<grammarly-desktop-integration data-grammarly-shadow-root="true" style="visibility: visible !important;"></grammarly-desktop-integration></body></html>

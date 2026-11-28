@@ -1,0 +1,4 @@
+/assets/bg-princess.jpg /in-vitely-com/assets/bg-princess-BircISX8.jpg 200
+/assets/* /in-vitely-com/assets/:splat 200
+/themes/* /in-vitely-com/themes/:splat 200
+/* /index.html 200
