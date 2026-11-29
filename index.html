@@ -351,6 +351,10 @@
         document.documentElement.lang = 'ar';
         document.documentElement.dir = 'rtl';
 
+        var fontStyle = document.createElement('style');
+        fontStyle.textContent = '#root .invite-phone-column, #root .invite-phone-column * { font-family: "Amiri", serif !important; }';
+        document.head.appendChild(fontStyle);
+
         function translatePage() {
           if (document.documentElement.lang !== 'ar') document.documentElement.lang = 'ar';
           if (document.documentElement.dir !== 'rtl') document.documentElement.dir = 'rtl';
