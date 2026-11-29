@@ -260,6 +260,139 @@
       })();
     </script>
     <!-- End analytics / ads tags -->
+    <script>
+      (function () {
+        if (!/^\/preview\/theme\/serene\/?$/.test(window.location.pathname)) return;
+
+        var translations = {
+          'Davetiyeyi Aç': 'افتحوا الدعوة',
+          'Daveti açmak için dokunun': 'اضغطوا لفتح الدعوة',
+          'Müziği sessize al': 'كتم الصوت',
+          'Müziği aç': 'تشغيل الصوت',
+          'Melis': 'أحمد',
+          'Barış': 'رنا',
+          'أحمد Yıldız': 'أحمد',
+          've': 'و',
+          'and': 'و',
+          'Yıldız': 'أحمد',
+          'Demir': 'رنا',
+          'Ailesi': 'عائلة',
+          'AİLELERİMİZ': 'عائلتانا',
+          'OUR FAMILIES': 'عائلتانا',
+          'TARİH': 'التاريخ',
+          'DATE': 'التاريخ',
+          'SAAT': 'الوقت',
+          'HOURS': 'الوقت',
+          'TAKVİME EKLE': 'أضف إلى التقويم',
+          'TAKVIME EKLE': 'أضف إلى التقويم',
+          'ADD TO CALENDAR': 'أضف إلى التقويم',
+          'KONUM': 'الموقع',
+          'LOCATION': 'الموقع',
+          'Yol Tarifi': 'الاتجاهات',
+          'Directions': 'الاتجاهات',
+          'Buluşmaya Kalan': 'الوقت المتبقي',
+          'Time Until We Meet': 'الوقت المتبقي',
+          'Gün': 'يوم',
+          'Days': 'يوم',
+          'Saat': 'ساعة',
+          'Hours': 'ساعة',
+          'Dakika': 'دقيقة',
+          'Minutes': 'دقيقة',
+          'Saniye': 'ثانية',
+          'Seconds': 'ثانية',
+          'Günün çizgisi': 'برنامج الأمسية',
+          'Menü': 'قائمة الطعام',
+          'Menu': 'قائمة الطعام',
+          'En güzel anlarımız': 'أجمل لحظاتنا',
+          'Fotoğraf Ekle': 'أضف صورة',
+          'Add Photo': 'أضف صورة',
+          'Biraz Eğlence!': 'فقرة ترفيهية',
+          'Oyuna başlamadan önce adını yaz, cevapların çifte iletilsin.': 'اكتب اسمك لتبدأ اللعبة وتصل إجاباتك إلى العروسين.',
+          'Enter your name before the game starts so your answers reach the couple.': 'اكتب اسمك لتبدأ اللعبة وتصل إجاباتك إلى العروسين.',
+          'Adın Soyadın': 'الاسم الكامل',
+          'Your Full Name': 'الاسم الكامل',
+          'Oyuna Başla': 'ابدأ اللعبة',
+          'Start Game': 'ابدأ اللعبة',
+          'Katılımınız': 'تأكيد الحضور',
+          'katılım bilgisi': 'تفاصيل الحضور',
+          'attendance info': 'تفاصيل الحضور',
+          'İsminizi yazın...': 'اكتب اسمك...',
+          'Type your name...': 'اكتب اسمك...',
+          'Eklemek istediğiniz bir not...': 'أضف ملاحظة...',
+          'Anything you would like to add...': 'أضف ملاحظة...',
+          'KİŞİ SAYISI': 'عدد الضيوف',
+          'KİŞİ SAYISI -': 'إنقاص عدد الضيوف',
+          'KİŞİ SAYISI +': 'زيادة عدد الضيوف',
+          'GUESTS': 'عدد الضيوف',
+          'GUESTS -': 'إنقاص عدد الضيوف',
+          'GUESTS +': 'زيادة عدد الضيوف',
+          'Katılacağım': 'سأحضر',
+          'Katılamayacağım': 'أعتذر عن الحضور',
+          'Gönder': 'إرسال',
+          'Send': 'إرسال',
+          'hediye hesabı': 'حساب الهدية',
+          'gift account': 'حساب الهدية',
+          'Hediyeniz İçin': 'لإهدائكم',
+          'For Your Gift': 'لإهدائكم',
+          'Hesap sahibi': 'صاحب الحساب',
+          'Account holder': 'صاحب الحساب',
+          "IBAN'ı kopyala": 'انسخ رقم الآيبان',
+          'Copy IBAN': 'انسخ رقم الآيبان',
+          'Katılımınız bizim için en büyük hediye.': 'حضوركم أجمل هدية لنا.',
+          'Aşağı kaydır': 'مرّروا للأسفل',
+          'Aşağı Kaydır': 'مرّروا للأسفل',
+          'Scroll down': 'مرّروا للأسفل',
+          'Scroll Down': 'مرّروا للأسفل',
+          'ARALIK': 'ديسمبر',
+          'Cumartesi': 'السبت',
+          '© INVITELY · PREVIEW': '© INVITELY · معاينة'
+        };
+
+        document.documentElement.lang = 'ar';
+        document.documentElement.dir = 'rtl';
+
+        function translatePage() {
+          if (document.documentElement.lang !== 'ar') document.documentElement.lang = 'ar';
+          if (document.documentElement.dir !== 'rtl') document.documentElement.dir = 'rtl';
+
+          var walker = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_TEXT);
+          var node;
+          while ((node = walker.nextNode())) {
+            var value = node.nodeValue.trim();
+            if (translations[value]) {
+              node.nodeValue = node.nodeValue.replace(value, translations[value]);
+            }
+          }
+
+          document.querySelectorAll('[placeholder], [aria-label], [title]').forEach(function (element) {
+            ['placeholder', 'aria-label', 'title'].forEach(function (attribute) {
+              var value = element.getAttribute(attribute);
+              if (value && translations[value]) element.setAttribute(attribute, translations[value]);
+            });
+          });
+
+          if (document.title !== 'دعوة أحمد ورنا') document.title = 'دعوة أحمد ورنا';
+        }
+
+        var scheduled = false;
+        var observer = new MutationObserver(function () {
+          if (scheduled) return;
+          scheduled = true;
+          window.requestAnimationFrame(function () {
+            scheduled = false;
+            translatePage();
+          });
+        });
+        observer.observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ['dir', 'lang'],
+          childList: true,
+          characterData: true,
+          subtree: true
+        });
+        translatePage();
+      })();
+    </script>
     <script type="module" crossorigin="" src="in-vitely-com/assets/index-CB9hh0-0.js"></script>
     <link rel="modulepreload" crossorigin="" href="in-vitely-com/assets/vendor-react-DqIFySmy.js">
     <link rel="stylesheet" crossorigin="" href="in-vitely-com/assets/index-Cu9ZLP3W.css">
