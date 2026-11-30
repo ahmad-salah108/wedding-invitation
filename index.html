@@ -213,6 +213,10 @@
     <meta name="twitter:image" content="https://in-vitely.com/og/home-v3.jpg" />
     <link rel="preconnect" href="fonts-googleapis-com/" />
     <link rel="preconnect" href="fonts-gstatic-com/" crossorigin="" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
     <link href="fonts-googleapis-com/css2" rel="stylesheet" />
     <!-- Alex Brush: Lacy'nin isim satırı için ikinci el yazısı yüzü (bkz.
          L_NAME_SCRIPT_ALEX). Aileye eklemek yalnız bu CSS yanıtını birkaç yüz
@@ -406,16 +410,16 @@
           "Daveti açmak için dokunun": "اضغطوا لفتح الدعوة",
           "Müziği sessize al": "كتم الصوت",
           "Müziği aç": "تشغيل الصوت",
-          Melis: "أحمد",
-          Barış: "رنا",
-          "أحمد Yıldız": "أحمد",
+          Melis: "أَحْمَدُ",
+          Barış: "رَنَا",
+          "أَحْمَدُ Yıldız": "أَحْمَدُ",
           ve: "و",
           and: "و",
-          Yıldız: "أحمد",
-          Demir: "رنا",
+          Yıldız: "أَحْمَدُ",
+          Demir: "رَنَا",
           Ailesi: "عائلة",
-          AİLELERİMİZ: "عائلتانا",
-          "OUR FAMILIES": "عائلتانا",
+          AİLELERİMİZ: "نجليهما",
+          "OUR FAMILIES": "نجليهما",
           TARİH: "التاريخ",
           DATE: "التاريخ",
           SAAT: "الوقت",
@@ -527,8 +531,8 @@
               );
             });
 
-          if (document.title !== "دعوة أحمد ورنا")
-            document.title = "دعوة أحمد ورنا";
+          if (document.title !== "أفراح آل صلاح")
+            document.title = "أفراح آل صلاح";
         }
 
         var scheduled = false;
@@ -548,6 +552,75 @@
           subtree: true,
         });
         translatePage();
+      })();
+    </script>
+    <style>
+      .aref-ruqaa-name {
+        font-family: "Aref Ruqaa", serif !important;
+      }
+      #root .invite-phone-column .aref-ruqaa-name,
+      #root .invite-phone-column * .aref-ruqaa-name {
+        font-family: "Aref Ruqaa", serif !important;
+      }
+    </style>
+    <script>
+      (function () {
+        var namePattern =
+          /أَحْمَدُ|أَحْمَدٌ|أحمد|(?<![\p{L}\p{M}])رَنَا(?![\p{L}\p{M}])|(?<![\p{L}\p{M}])رنا(?![\p{L}\p{M}])/gu;
+
+        function styleNameTextNodes() {
+          var walker = document.createTreeWalker(
+            document.documentElement,
+            NodeFilter.SHOW_TEXT,
+          );
+          var node;
+
+          while ((node = walker.nextNode())) {
+            if (
+              node.parentElement &&
+              node.parentElement.closest(".aref-ruqaa-name")
+            )
+              continue;
+
+            namePattern.lastIndex = 0;
+            if (!namePattern.test(node.nodeValue)) continue;
+
+            namePattern.lastIndex = 0;
+            var parts = node.nodeValue.split(namePattern);
+            var matches = node.nodeValue.match(namePattern) || [];
+            if (!parts.length) continue;
+
+            var fragment = document.createDocumentFragment();
+            for (var i = 0; i < parts.length; i++) {
+              if (parts[i]) fragment.appendChild(document.createTextNode(parts[i]));
+              if (matches[i]) {
+                var span = document.createElement("span");
+                span.className = "aref-ruqaa-name";
+                span.textContent = matches[i];
+                fragment.appendChild(span);
+              }
+            }
+
+            node.parentNode.replaceChild(fragment, node);
+          }
+        }
+
+        var scheduled = false;
+        var observer = new MutationObserver(function () {
+          if (scheduled) return;
+          scheduled = true;
+          window.requestAnimationFrame(function () {
+            scheduled = false;
+            styleNameTextNodes();
+          });
+        });
+
+        styleNameTextNodes();
+        observer.observe(document.documentElement, {
+          childList: true,
+          characterData: true,
+          subtree: true,
+        });
       })();
     </script>
     <script
