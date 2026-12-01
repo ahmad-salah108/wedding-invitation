@@ -488,6 +488,7 @@
           "Scroll Down": "مرّروا للأسفل",
           ARALIK: "ديسمبر",
           Cumartesi: "السبت",
+          "١٦.٠٠": "٤:٠٠م",
         };
 
         document.documentElement.lang = "ar";
@@ -502,6 +503,11 @@
         familiesFontStyle.textContent =
           "#root .invite-phone-column .families-title-ar { font-size: 20px !important; }";
         document.head.appendChild(familiesFontStyle);
+
+        var locationTitleStyle = document.createElement("style");
+        locationTitleStyle.textContent =
+          "#root .invite-phone-column .location-title-ar { margin-bottom: 10px !important; }";
+        document.head.appendChild(locationTitleStyle);
 
         function styleFamiliesTitle() {
           var walker = document.createTreeWalker(
@@ -540,6 +546,54 @@
           }
         }
 
+        function styleLocationTitle() {
+          var walker = document.createTreeWalker(
+            document.documentElement,
+            NodeFilter.SHOW_TEXT,
+          );
+          var node;
+          while ((node = walker.nextNode())) {
+            if (node.nodeValue.trim() !== "الموقع") continue;
+
+            var title = node.parentElement;
+            for (var i = 0; i < 2 && title; i++)
+              title = title.parentElement;
+            if (title) {
+              title.classList.add("location-title-ar");
+              title.style.marginBottom = "10px";
+            }
+          }
+        }
+
+        function styleFamiliesNames() {
+          var title = document.querySelector(".families-title-ar");
+          var section = title && title.parentElement;
+          if (!section) return;
+
+          section.classList.add("families-section-ar");
+          var namePattern = /أَحْمَدُ|أَحْمَدٌ|أحمد|رَنَا|رنا/u;
+          var walker = document.createTreeWalker(
+            section,
+            NodeFilter.SHOW_TEXT,
+          );
+          var node;
+          while ((node = walker.nextNode())) {
+            if (
+              node.parentElement &&
+              node.parentElement.closest(".families-name-ar")
+            )
+              continue;
+
+            var value = node.nodeValue.trim();
+            if (!namePattern.test(value)) continue;
+
+            var span = document.createElement("span");
+            span.className = "aref-ruqaa-name families-name-ar";
+            span.textContent = node.nodeValue;
+            node.parentNode.replaceChild(span, node);
+          }
+        }
+
         function translatePage() {
           if (document.documentElement.lang !== "ar")
             document.documentElement.lang = "ar";
@@ -575,6 +629,8 @@
 
           styleFamiliesTitle();
           removeFamilySuffixes();
+          styleLocationTitle();
+          styleFamiliesNames();
 
           if (document.title !== "أفراح آل صلاح")
             document.title = "أفراح آل صلاح";
@@ -602,6 +658,8 @@
     <style>
       .aref-ruqaa-name {
         font-family: "Aref Ruqaa", serif !important;
+      }
+      #root .invite-phone-column .families-section-ar .aref-ruqaa-name {
         font-size: 35px !important;
       }
       #root .invite-phone-column .aref-ruqaa-name,
@@ -614,7 +672,45 @@
         var namePattern =
           /أَحْمَدُ|أَحْمَدٌ|أحمد|(?<![\p{L}\p{M}])رَنَا(?![\p{L}\p{M}])|(?<![\p{L}\p{M}])رنا(?![\p{L}\p{M}])/gu;
 
+        function markFamiliesSection() {
+          document
+            .querySelectorAll(".families-title-ar")
+            .forEach(function (title) {
+              if (!title.parentElement) return;
+
+              var section =
+                title.parentElement.parentElement || title.parentElement;
+              section.classList.add("families-section-ar");
+
+              var familyWalker = document.createTreeWalker(
+                section,
+                NodeFilter.SHOW_TEXT,
+              );
+              var familyNode;
+              while ((familyNode = familyWalker.nextNode())) {
+                if (
+                  familyNode.parentElement &&
+                  familyNode.parentElement.closest(".families-name-ar")
+                )
+                  continue;
+                if (
+                  familyNode.nodeValue.trim() !== "أَحْمَدُ" &&
+                  familyNode.nodeValue.trim() !== "رَنَا"
+                )
+                  continue;
+
+                var familySpan = document.createElement("span");
+                familySpan.className =
+                  "aref-ruqaa-name families-name-ar";
+                familySpan.textContent = familyNode.nodeValue;
+                familyNode.parentNode.replaceChild(familySpan, familyNode);
+              }
+            });
+        }
+
         function styleNameTextNodes() {
+          markFamiliesSection();
+
           var walker = document.createTreeWalker(
             document.documentElement,
             NodeFilter.SHOW_TEXT,
