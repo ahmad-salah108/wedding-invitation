@@ -157,7 +157,10 @@ aramızda görmekten mutluluk duyarız...`,
       date: "2026-12-24",
       time: "16:00",
       venue: "قاعة الأميرة للأفراح",
-      venueAddress: "غزة، الشيخ رضوان، الشارع الأول، بالقرب من أبو زيتون",
+      venueAddress: "غزة، الشيخ رضوان، الشارع الأول، بجوار سنتر الحجّار",
+      googleMapsUrl: "https://maps.app.goo.gl/yMqw8SWjM6SNdYoQ7",
+      googleMapsEmbedUrl:
+        "https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d3077.4438830409904!2d34.46644440000001!3d31.5327778!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zMzHCsDMxJzU4LjAiTiAzNMKwMjcnNTkuMiJF!5e1!3m2!1sen!2s!4v1796160238851!5m2!1sen!2s",
       openingMessage:
         "يتشرفان بدعوتكم لحضور حفل زفاف.",
       closingMessage: "يسعدنا حضوركم ومشاركتكم فرحتنا.",
@@ -171,22 +174,16 @@ aramızda görmekten mutluluk duyarız...`,
       timelineItems: [
         {
           id: "serene-1",
-          time: "19:00",
-          title: "عقد القران",
-          description: "نبدأ احتفالنا مع عائلتينا.",
+          time: "",
+          title: "التوجّه إلى الصالة مباشرة",
+          description: "",
         },
         {
           id: "serene-2",
-          time: "20:00",
-          title: "الضيافة",
-          description: "نستقبل ضيوفنا بالمشروبات والحديث الجميل.",
-        },
-        {
-          id: "serene-3",
-          time: "21:00",
-          title: "الاحتفال",
-          description: "نواصل أمسيتنا بالموسيقى والفرح.",
-        },
+          time: "",
+          title: "يمنع التصوير بكاميرا الجوال",
+          description: "",
+        }
       ],
       menuItems: [
         {
@@ -238,6 +235,8 @@ function Ie(e) {
       time: n.time,
       venue: n.venue,
       address: n.venueAddress,
+      googleMapsUrl: n.googleMapsUrl,
+      googleMapsEmbedUrl: n.googleMapsEmbedUrl,
       coverTitle: m,
       message: n.closingMessage,
       openingMessage: n.openingMessage,
@@ -308,6 +307,14 @@ function Le(e, s, a) {
       coverTitle: e.event.coverTitle,
       ...(e.event.venue ? { venue: e.event.venue } : {}),
       ...(e.event.address ? { venueAddress: e.event.address } : {}),
+      ...(e.event.googleMapsUrl
+        ? {
+            location: {
+              googleMapsUrl: e.event.googleMapsUrl,
+              googleMapsEmbedUrl: e.event.googleMapsEmbedUrl,
+            },
+          }
+        : {}),
       ...(e.event.date ? { date: e.event.date } : {}),
       ...(e.event.time ? { time: e.event.time } : {}),
       ...(e.event.openingMessage
@@ -335,9 +342,15 @@ function Le(e, s, a) {
       ...(e.event.menuItems ? { menuItems: e.event.menuItems } : {}),
     });
   if (e.theme === "serene") l.language = "ar";
-  const d = l.sections.includes("countdown")
+  const d = (
+    l.sections.includes("countdown")
       ? l.sections
-      : [...l.sections, "countdown"],
+      : [...l.sections, "countdown"]
+  ).filter(
+    (section) =>
+      e.theme !== "serene" ||
+      !["menu", "memory", "game", "rsvp", "iban"].includes(section),
+  ),
     h = { ...l, sections: d },
     m = ge(l.form.miniGame, l.form.selectedMiniGameType, {
       eventType: s,
@@ -365,7 +378,15 @@ function Le(e, s, a) {
       children: t.jsx(P, {
         themeId: e.theme,
         backgroundUrl: a.bgUrl,
-        data: z(l),
+        data:
+          e.theme === "serene"
+            ? {
+                ...z(l),
+                timelineTitle: "ملاحظات",
+                finalHideNames: true,
+                finalMessageFontSize: 23,
+              }
+            : z(l),
         pages: B(h),
         mode: "scroll",
         memoryPreviewMode: "after",
