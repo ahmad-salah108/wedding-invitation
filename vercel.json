@@ -1,7 +1,14 @@
 {
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/ahmad&rana",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
-      "source": "/ahmadrana",
+      "source": "/ahmad&rana",
       "destination": "/ahmadrana.html"
     },
     {
