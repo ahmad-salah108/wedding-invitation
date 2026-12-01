@@ -686,7 +686,7 @@ function Le(e, s, a) {
                 : t.jsx(I, { data: e });
 }
 function Bt() {
-  const { themeId: e } = b();
+  const { themeId: e = "serene" } = b();
   if (!e) return t.jsx(D, { to: "/", replace: !0 });
   const s = decodeURIComponent(e),
     a = Ie(s),
@@ -725,4 +725,12 @@ function Bt() {
     })
   );
 }
-export { Bt as ThemeLivePreviewPage };
+function Rt() {
+  return t.jsx("iframe", {
+    src: "/preview/theme/serene",
+    title: "أفراح آل صلاح",
+    allow: "autoplay; fullscreen",
+    style: { display: "block", width: "100%", height: "100dvh", border: 0 },
+  });
+}
+export { Rt as AhmadRanaPreviewPage, Bt as ThemeLivePreviewPage };

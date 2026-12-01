@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/ahmadrana",
+      "destination": "/ahmadrana.html"
+    },
+    {
       "source": "/assets/bg-princess.jpg",
       "destination": "/in-vitely-com/assets/bg-princess-BircISX8.jpg"
     },
