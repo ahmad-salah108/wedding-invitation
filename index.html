@@ -498,6 +498,48 @@
           '#root .invite-phone-column, #root .invite-phone-column * { font-family: "Amiri", serif !important; }';
         document.head.appendChild(fontStyle);
 
+        var familiesFontStyle = document.createElement("style");
+        familiesFontStyle.textContent =
+          "#root .invite-phone-column .families-title-ar { font-size: 20px !important; }";
+        document.head.appendChild(familiesFontStyle);
+
+        function styleFamiliesTitle() {
+          var walker = document.createTreeWalker(
+            document.documentElement,
+            NodeFilter.SHOW_TEXT,
+          );
+          var node;
+          while ((node = walker.nextNode())) {
+            if (
+              node.parentElement &&
+              node.parentElement.closest(".families-title-ar")
+            )
+              continue;
+            if (node.nodeValue.trim() !== "نجليهما") continue;
+
+            var span = document.createElement("span");
+            span.className = "families-title-ar";
+            span.textContent = node.nodeValue;
+            node.parentNode.replaceChild(span, node);
+          }
+        }
+
+        function removeFamilySuffixes() {
+          var walker = document.createTreeWalker(
+            document.documentElement,
+            NodeFilter.SHOW_TEXT,
+          );
+          var node;
+          while ((node = walker.nextNode())) {
+            if (node.nodeValue.trim() !== "عائلة") continue;
+            var parent = node.parentElement;
+            if (parent && parent.textContent.trim() === "عائلة")
+              parent.remove();
+            else
+              node.parentNode.removeChild(node);
+          }
+        }
+
         function translatePage() {
           if (document.documentElement.lang !== "ar")
             document.documentElement.lang = "ar";
@@ -531,6 +573,9 @@
               );
             });
 
+          styleFamiliesTitle();
+          removeFamilySuffixes();
+
           if (document.title !== "أفراح آل صلاح")
             document.title = "أفراح آل صلاح";
         }
@@ -557,6 +602,7 @@
     <style>
       .aref-ruqaa-name {
         font-family: "Aref Ruqaa", serif !important;
+        font-size: 35px !important;
       }
       #root .invite-phone-column .aref-ruqaa-name,
       #root .invite-phone-column * .aref-ruqaa-name {
